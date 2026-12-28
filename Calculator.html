@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculating using javascript</title>
+    <link rel="stylesheet" href="Calculator.css">
+</head>
+<body>
+    
+    <div class="container">
+        <div class="calculator">
+           <form>
+            <!--Display box where all values are displayed-->
+            <div class="display">
+            <input type="text" id="display">
+            </div>
+           <div>
+            <button type="button" onclick="clickOperator('(')" class="operator">(</button>
+            <button type="button" onclick="clickOperator(')')" class="operator">)</button>
+            <button type="button" onclick="clickaCos()" class="operator" style="font-size: 15px;">aCos(x)</button>
+            <button type="button" onclick="clickTan()" class="operator" style="font-size: 15px;">aTan(x)</button>
+            <button type="button" onclick="clickPI()" class="operator" style="font-size: 15px;">PI</button>
+           </div>
+           <div>
+            <button type="button" onclick="clickNumber('7')">7</button>
+            <button type="button" onclick="clickNumber('8')">8</button>
+            <button type="button" onclick="clickNumber('9')">9</button>
+            <button type="button" onclick="clearAll()" >AC</button>
+            <button type="button" onclick="clearByOne()">DC</button>
+           </div>
+           <div>
+            <button type="button" onclick="clickNumber('4')">4</button>
+            <button type="button" onclick="clickNumber('5')">5</button>
+            <button type="button" onclick="clickNumber('6')">6</button>           
+             <button type="button" onclick="clickOperator('/')" class="operator">/</button>
+            <button type="button" onclick="clickOperator('*')" class="operator">*</button>
+            
+           </div>
+           <div>
+            <button type="button" onclick="clickNumber('3')">3</button>
+            <button type="button" onclick="clickNumber('2')">2</button>
+            <button type="button" onclick="clickNumber('1')">1</button>
+            <button type="button" onclick="clickOperator('+')" class="operator">+</button>
+            <button type="button" onclick="clickOperator('-')" class="operator">-</button>
+           </div>
+           <!--Last row of the calculator-->
+           <div>
+            <button type="button" onclick="clickDot('.')">.</button>
+            <button type="button" onclick="clickNumber('0')">0</button>
+            <button type="button" onclick="calculate()" class="equal">=</button>
+           </div>
+           </form> 
+        </div>
+    </div>
+ <script>
+    const display = document.getElementById('display');
+    //to clear all the values in the display
+    function clearAll(){
+     display.value = '';
+    }
+    //to delete one of the values in the display until the user stop deleting
+    function clearByOne(){
+       display.value = display.value.toString().slice(0, -1);
+    }
+    //for the dot, clicked
+    function clickDot(dot){
+       if(!display.value.endsWith('.')){
+        return display.value += dot;
+       }
+       else{
+         display.value = 'Error';
+         return clearAll();
+       }
+    }
+    //for the number clicked
+    function clickNumber(num) {
+  insertAtCursor(display, num);
+}
+//for the operations performed by the buttons
+function clickOperator(op) {
+  insertAtCursor(display, op);
+}
+//Function executed when clicking acos(x) button
+function clickaCos() {
+  const placeholder = 'acos(x)';
+  insertAtCursor(display, placeholder);
+
+  // Focus cursor on 'a' (before Cos)
+  setTimeout(() => {
+    const index = display.value.indexOf('a');
+    if (index !== -1) {
+      display.setSelectionRange(index, index + 1);
+      display.focus();
+    }
+    else{
+        display.value ='';
+    }
+  }, 0);
+}
+//Function executed when clicking PI button
+function clickPI() {
+  insertAtCursor(display, 'PI');
+}
+//Function executed when clicking atan(x) button
+function clickTan(){
+  const placeholder = 'atan(x)';
+  insertAtCursor(display, placeholder);
+
+  // Focus cursor on 'a' (before tan)
+  setTimeout(() => {
+    const index = display.value.indexOf('a');
+    if (index !== -1) {
+      display.setSelectionRange(index, index + 1);
+      display.focus();
+    }
+    else{
+        display.value ='';
+    }
+  }, 0);
+}
+
+//Calculate after clicking =(equal) button
+ function calculate() {
+  try {
+    let expression = display.value;
+    // Match aCos(x): where a is a number or expression, x is the degree
+    expression = expression.replace(/([0-9\.]+)\s*cos\(([^,\)]+)\)/g, (match, a, x) => {
+      return a*Math.cos(x*Math.PI/180);
+    });
+    //Match atan(x): where a is a number or expression, x is the degree
+      expression = expression.replace(/([0-9\.]+)\s*tan\(([^,\)]+)\)/g, (match, a, x) => {
+      return (a)*Math.tan(x*Math.PI/180);
+    });
+      //for PI, when user click = after clicking PI, it shows the value in the display
+       expression = expression.replace(/\bPI\b/gi, Math.PI);
+    const result = eval(expression);
+    display.value = result;
+  } catch (e) {
+    display.value = 'Error';
+  }
+}
+//Insert the value where the cursor is at
+function insertAtCursor(input, text) {
+  const start = input.selectionStart;
+  const end = input.selectionEnd;
+  const currentText = input.value;
+  input.value = currentText.slice(0, start) + text + currentText.slice(end);
+  input.setSelectionRange(start + text.length, start + text.length);
+  input.focus();
+}
+ </script>
+</body>
+</html>
